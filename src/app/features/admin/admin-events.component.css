@@ -1,0 +1,36 @@
+:host { display: block; }
+.page-heading { gap: 22px; }
+.page-heading .button { flex-shrink: 0; }
+.form-intro { margin: 18px 0 24px; }
+.draft-note, .event-status { display: inline-block; padding: 6px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #f0f1f6; color: #73758a; white-space: nowrap; }
+.draft-note, .event-status.draft { background: #fff6e6; color: #97661d; }
+.event-status.published { background: #effaf4; color: #358060; }
+fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+textarea { width: 100%; resize: vertical; font: inherit; font-size: 12px; line-height: 1.6; border: 1px solid #e8e8ef; border-radius: 8px; padding: 10px 12px; color: var(--ink); outline: none; }
+textarea:focus { border-color: #9483ef; box-shadow: 0 0 0 3px #725de719; }
+input, textarea { min-width: 0; }
+label small:empty { display: none; }
+.events-panel { padding-bottom: 14px; }
+.events-panel .panel-title { gap: 16px; }
+.events-panel .panel-title .muted { margin-top: 6px; font-size: 11px; }
+.table-scroll { width: 100%; overflow-x: auto; }
+.table-scroll:focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+table { border-collapse: collapse; width: 100%; min-width: 730px; font-size: 12px; text-align: left; }
+th { font-size: 10px; color: #9294a2; font-weight: 600; padding: 20px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 19px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th:first-child, td:first-child { padding-left: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+tbody tr:last-child td { border-bottom: 0; }
+.event-title { display: block; max-width: 210px; overflow-wrap: anywhere; font-weight: 600; line-height: 1.5; }
+.event-location { display: block; max-width: 210px; color: #85889a; font-size: 11px; line-height: 1.6; margin-top: 4px; overflow-wrap: anywhere; }
+.event-category { display: block; font-size: 10px; color: #9489df; margin-top: 6px; }
+.nowrap { white-space: nowrap; }
+.table-state { text-align: center; padding: 40px 10px; font-size: 13px; color: #85889a; }
+.admin-pagination { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 18px; margin: 6px 0 6px; }
+.admin-pagination .muted { font-size: 11px; }
+@media (max-width: 640px) {
+  .page-heading .button { width: 100%; }
+  .events-panel .panel-title { flex-wrap: wrap; }
+  .admin-pagination { flex-wrap: wrap; }
+  .admin-pagination .muted { order: -1; width: 100%; text-align: center; }
+}
