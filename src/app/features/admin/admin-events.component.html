@@ -1,0 +1,75 @@
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">ADMINISTRATION</div>
+    <h1>Vos événements</h1>
+    <p class="muted">Préparez vos événements, puis publiez-les dans le catalogue.</p>
+  </div>
+  <button class="button primary" type="button" (click)="openForm()" [disabled]="showForm() || saving()">+ Ajouter un événement</button>
+</section>
+
+@if (success()) { <p class="notice success" role="status">{{ success() }}</p> }
+
+@if (showForm()) {
+  <section class="panel event-form" aria-labelledby="form-title">
+    <div class="panel-title"><h2 id="form-title">Nouvel événement</h2><span class="draft-note">Brouillon</span></div>
+    <p class="muted form-intro">Tous les champs sont obligatoires. La date et l’heure correspondent à l’heure locale du lieu.</p>
+    @if (formError()) { <p class="notice error" role="alert">{{ formError() }}</p> }
+    <form [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <fieldset [disabled]="saving()">
+        <div class="form-grid">
+          <label class="span-two">Titre<input formControlName="title" maxlength="180" autocomplete="off" placeholder="Ex. Festival des lumières" aria-describedby="title-error"><small id="title-error">{{ fieldError('title') }}</small></label>
+          <label class="span-two">Résumé<textarea formControlName="summary" maxlength="500" rows="2" aria-describedby="summary-error"></textarea><small id="summary-error">{{ fieldError('summary') }}</small></label>
+          <label class="span-two">Description<textarea formControlName="description" maxlength="5000" rows="4" aria-describedby="description-error"></textarea><small id="description-error">{{ fieldError('description') }}</small></label>
+          <label>Date et heure<input formControlName="date" type="datetime-local" aria-describedby="date-error"><small id="date-error">{{ fieldError('date') }}</small></label>
+          <label>Catégorie<input formControlName="category" maxlength="100" placeholder="Ex. Musique" aria-describedby="category-error"><small id="category-error">{{ fieldError('category') }}</small></label>
+          <label>Lieu<input formControlName="venue" maxlength="180" placeholder="Ex. Théâtre municipal" aria-describedby="venue-error"><small id="venue-error">{{ fieldError('venue') }}</small></label>
+          <label>Ville<input formControlName="city" maxlength="120" autocomplete="address-level2" aria-describedby="city-error"><small id="city-error">{{ fieldError('city') }}</small></label>
+          <label>Prix (MAD)<input formControlName="price" type="number" min="0" max="99999999.99" step="0.01" aria-describedby="price-error"><small id="price-error">{{ fieldError('price') }}</small></label>
+          <label>Capacité (places)<input formControlName="capacity" type="number" min="1" max="2147483647" step="1" aria-describedby="capacity-error"><small id="capacity-error">{{ fieldError('capacity') }}</small></label>
+        </div>
+        <div class="form-actions">
+          <button class="button secondary" type="button" (click)="closeForm()">Annuler</button>
+          <button class="button primary" type="submit">{{ saving() ? 'Création…' : 'Créer le brouillon' }}</button>
+        </div>
+      </fieldset>
+    </form>
+  </section>
+}
+
+<section class="panel events-panel" aria-labelledby="events-title" [attr.aria-busy]="loading()">
+  <div class="panel-title">
+    <div><h2 id="events-title">Tous les événements</h2><p class="muted">{{ totalElements() }} événement{{ totalElements() > 1 ? 's' : '' }} · brouillons et publications</p></div>
+    <button class="button secondary small" type="button" (click)="loadEvents(page())" [disabled]="loading() || publishing() !== null">Actualiser</button>
+  </div>
+  @if (listError()) { <p class="notice error" role="alert">{{ listError() }}</p> }
+  @if (loading()) { <p class="table-state" role="status">Chargement des événements…</p> }
+  @else if (!events().length && !listError()) {
+    <div class="empty-state"><div class="empty-icon" aria-hidden="true">✳</div><h3>Votre programme commence ici</h3><p>Ajoutez un premier événement pour préparer sa publication.</p></div>
+  }
+  @else if (events().length) {
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Tableau des événements, défilement horizontal disponible">
+      <table>
+        <thead><tr><th scope="col">Événement</th><th scope="col">Date et heure</th><th scope="col">Prix</th><th scope="col">Places</th><th scope="col">Statut</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          @for (event of events(); track event.id) {
+            <tr>
+              <td><strong class="event-title">{{ event.title }}</strong><span class="event-location">{{ event.venue }} · {{ event.city }}</span><span class="event-category">{{ event.category }}</span></td>
+              <td class="nowrap">{{ event.date | date:'dd/MM/yyyy' }}<span class="event-location">{{ event.date | date:'HH:mm' }}</span></td>
+              <td class="nowrap">{{ event.price | number:'1.2-2' }} MAD</td>
+              <td>{{ event.remainingSeats }} / {{ event.capacity }}<span class="event-location">disponibles</span></td>
+              <td><span class="event-status" [class.published]="event.status === 'PUBLISHED'" [class.draft]="event.status === 'DRAFT'">{{ statusLabel(event.status) }}</span></td>
+              <td>@if (event.status === 'DRAFT') { <button class="button secondary small" type="button" (click)="publish(event)" [disabled]="publishing() !== null" [attr.aria-label]="'Publier ' + event.title">{{ publishing() === event.id ? 'Publication…' : 'Publier' }}</button> } @else { <span class="muted">—</span> }</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (totalPages() > 1) {
+    <nav class="admin-pagination" aria-label="Pagination des événements admin">
+      <button class="button secondary small" type="button" (click)="loadEvents(page() - 1)" [disabled]="page() === 0 || loading() || publishing() !== null">← Précédente</button>
+      <span class="muted">Page {{ page() + 1 }} sur {{ totalPages() }}</span>
+      <button class="button secondary small" type="button" (click)="loadEvents(page() + 1)" [disabled]="page() + 1 >= totalPages() || loading() || publishing() !== null">Suivante →</button>
+    </nav>
+  }
+</section>
