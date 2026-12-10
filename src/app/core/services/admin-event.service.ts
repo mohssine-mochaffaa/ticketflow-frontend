@@ -18,6 +18,14 @@ export class AdminEventService {
     return this.http.post<AdminEvent>(this.url, request);
   }
 
+  update(id: number, request: AdminEventRequest): Observable<AdminEvent> {
+    return this.http.put<AdminEvent>(`${this.url}/${id}`, request);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
   publish(id: number): Observable<AdminEvent> {
     return this.http.post<AdminEvent>(`${this.url}/${id}/publish`, {});
   }

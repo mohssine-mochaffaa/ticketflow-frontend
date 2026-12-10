@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { EventAvailability, TicketEvent } from '../../core/models/event.model';
 
 @Component({
   selector: 'app-event-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   template: `
-    <article class="event-card">
+    <a class="event-card" [routerLink]="['/events', event().id]" [attr.aria-label]="'Voir les détails de ' + event().title">
       <div class="event-art" [class.full-art]="availability() === 'full'" [class.closed-art]="availability() === 'closed'">
         <span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span>
         <span class="art-category">{{ event().category || 'ÉVÉNEMENT' }}</span>
@@ -24,8 +25,9 @@ import { EventAvailability, TicketEvent } from '../../core/models/event.model';
         </div>
         @if (event().availableSeats != null && availability() === 'available') { <div class="seat-line"><span>{{ event().availableSeats }} places restantes</span>@if (event().totalSeats) { <span>{{ event().totalSeats }} places</span> }</div><div class="seat-track"><span [style.width.%]="seatPercent()"></span></div> }
       </div>
-    </article>
+    </a>
   `,
+  styles: [':host{display:block}.event-card{display:block;color:inherit;text-decoration:none} .event-card:focus-visible{outline:3px solid #6852df;outline-offset:3px}'],
   styleUrl: './event-card.component.css'
 })
 export class EventCardComponent {

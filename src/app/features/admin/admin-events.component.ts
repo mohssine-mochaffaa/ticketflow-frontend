@@ -25,6 +25,8 @@ export class AdminEventsComponent {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly publishing = signal<number | null>(null);
+  readonly deleting = signal<number | null>(null);
+  readonly editingId = signal<number | null>(null);
   readonly showForm = signal(false);
   readonly listError = signal('');
   readonly formError = signal('');
@@ -63,11 +65,26 @@ export class AdminEventsComponent {
   openForm(): void {
     this.formError.set('');
     this.success.set('');
+    this.editingId.set(null);
+    this.form.reset({ title: '', summary: '', description: '', date: '', venue: '', city: '', category: '', price: 0, capacity: 100 });
+    this.showForm.set(true);
+  }
+
+  edit(event: AdminEvent): void {
+    this.formError.set('');
+    this.success.set('');
+    this.editingId.set(event.id);
+    this.form.reset({
+      title: event.title, summary: event.summary, description: event.description,
+      date: event.date.slice(0, 16), venue: event.venue, city: event.city,
+      category: event.category, price: event.price, capacity: event.capacity
+    });
     this.showForm.set(true);
   }
 
   closeForm(): void {
     this.showForm.set(false);
+    this.editingId.set(null);
     this.form.reset();
     this.formError.set('');
   }
@@ -83,7 +100,7 @@ export class AdminEventsComponent {
     return 'Ce champ ne peut pas contenir uniquement des espaces.';
   }
 
-  async create(): Promise<void> {
+  async save(): Promise<void> {
     if (this.saving()) return;
     this.form.controls.date.updateValueAndValidity();
     this.form.markAllAsTouched();
@@ -99,13 +116,30 @@ export class AdminEventsComponent {
       date: value.date.length === 16 ? `${value.date}:00` : value.date
     };
     try {
-      await firstValueFrom(this.api.create(request));
+      const editingId = this.editingId();
+      if (editingId === null) await firstValueFrom(this.api.create(request));
+      else await firstValueFrom(this.api.update(editingId, request));
       this.closeForm();
       this.success.set('Événement créé en brouillon. Publiez-le pour le rendre visible dans le catalogue.');
-      await this.loadEvents();
+      await this.loadEvents(this.page());
     } catch (error) {
       this.formError.set(this.errorMessage(error, 'Impossible de créer cet événement.'));
     } finally { this.saving.set(false); }
+  }
+
+  async remove(event: AdminEvent): Promise<void> {
+    if (this.deleting() !== null || !window.confirm(`Supprimer l’événement « ${event.title} » ? Cette action est définitive.`)) return;
+    this.deleting.set(event.id);
+    this.listError.set('');
+    this.success.set('');
+    try {
+      await firstValueFrom(this.api.delete(event.id));
+      this.success.set(`« ${event.title} » a été supprimé.`);
+      const pageToLoad = this.events().length === 1 && this.page() > 0 ? this.page() - 1 : this.page();
+      await this.loadEvents(pageToLoad);
+    } catch (error) {
+      this.listError.set(this.errorMessage(error, 'Impossible de supprimer cet événement.'));
+    } finally { this.deleting.set(null); }
   }
 
   async publish(event: AdminEvent): Promise<void> {
